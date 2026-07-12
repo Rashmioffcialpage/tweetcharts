@@ -21,6 +21,21 @@ No API key required — image extraction uses free, unauthenticated public
 endpoints (the same ones Twitter's own embedded-tweet widgets use), and
 parsing runs entirely locally.
 
+## Screenshots
+
+The app running for real, driven end-to-end with Playwright (not mockups):
+
+**Parsing a real tweet** (Ellen DeGeneres's Oscars selfie — a photo, correctly
+detected as having no table):
+
+![tweetcharts parsing a real tweet, showing the extracted photo and "text only" result](examples/screenshot_photo.png)
+
+**Table detection and reconstruction** (fed the synthetic ground-truth
+image from the verification section below through the same rendering
+path):
+
+![tweetcharts showing table detection and markdown table reconstruction](examples/screenshot_table.png)
+
 ## What's here
 
 - `tweet_urls.py` — parses/validates a tweet URL into a numeric tweet ID.
@@ -70,6 +85,8 @@ table structure that isn't there.
 Real chart-tweets aren't guaranteed to stay live, so the table-parsing
 logic was verified against a synthetic image with **known, exact ground
 truth** — a rendered table image with 4 rows / 3 columns of text:
+
+![the synthetic ground-truth table image used for testing](examples/synthetic_table.png)
 
 ```
 $ python3 -c "from PIL import Image; from chart_parser import parse_image, to_markdown; print(to_markdown(parse_image(Image.open('examples/synthetic_table.png'))))"
