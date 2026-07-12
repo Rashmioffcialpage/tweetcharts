@@ -1,9 +1,7 @@
 # tweetcharts
 
 Paste an X/Twitter post URL, pull its image attachments, and parse each
-one into markdown/table output — a re-implementation of
-[jerryjliu/twitter_chart_parser](https://github.com/jerryjliu/twitter_chart_parser),
-with local OCR (`tesseract`) instead of LlamaParse (a paid LlamaCloud API).
+one into markdown/table output — a re-implementation of with local OCR (`tesseract`) instead of LlamaParse (a paid LlamaCloud API).
 See [DESIGN.md](DESIGN.md) for exactly what that tradeoff costs and why it
 was made this way — including real, honest examples of what local OCR
 *can't* do that a vision-language model can.
