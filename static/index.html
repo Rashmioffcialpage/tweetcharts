@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>tweetcharts</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    max-width: 760px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.3rem; margin-bottom: 0.2rem; }
+  .subtitle { color: #888; font-size: 0.9rem; margin-top: 0; }
+  .row { display: flex; gap: 0.5rem; margin: 1rem 0; }
+  input[type="text"] { flex: 1; padding: 0.6rem; border-radius: 6px; border: 1px solid #999; font-size: 0.95rem; }
+  button { background: #2563eb; color: white; border: none; border-radius: 6px; padding: 0.6rem 1.2rem; cursor: pointer; }
+  button:disabled { opacity: 0.5; }
+  .warning { color: #b45309; font-size: 0.85rem; }
+  .result { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .result img { max-width: 100%; border-radius: 6px; margin-bottom: 0.6rem; }
+  .badge { display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.5rem; }
+  .badge.table { background: #16a34a; color: white; }
+  .badge.text { background: #64748b; color: white; }
+  pre { white-space: pre-wrap; background: rgba(127,127,127,0.1); padding: 0.6rem; border-radius: 6px; font-size: 0.85rem; }
+  #status { color: #888; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<h1>tweetcharts</h1>
+<p class="subtitle">Paste an X/Twitter post URL, extract its images, parse charts/tables locally (OCR, no API key needed).</p>
+
+<div class="row">
+  <input id="tweet-url" type="text" placeholder="https://x.com/user/status/1234567890" />
+  <button id="parse-btn">Parse Tweet</button>
+</div>
+<div id="status"></div>
+<div id="results"></div>
+
+<script>
+const btn = document.getElementById('parse-btn');
+const statusEl = document.getElementById('status');
+const resultsEl = document.getElementById('results');
+
+btn.addEventListener('click', async () => {
+  const tweetUrl = document.getElementById('tweet-url').value.trim();
+  if (!tweetUrl) return;
+
+  btn.disabled = true;
+  statusEl.textContent = 'extracting images and parsing...';
+  resultsEl.innerHTML = '';
+
+  try {
+    const r = await fetch('/api/parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tweet_url: tweetUrl }),
+    });
+    const data = await r.json();
+
+    if (data.error) {
+      statusEl.innerHTML = `<span class="warning">${data.error}</span>`;
+      return;
+    }
+
+    statusEl.textContent = `found ${data.results.length} image(s) via ${data.source}` +
+      (data.warnings.length ? ` (${data.warnings.join('; ')})` : '');
+
+    data.results.forEach(res => {
+      const div = document.createElement('div');
+      div.className = 'result';
+      if (res.error) {
+        div.innerHTML = `<div class="warning">failed to parse ${res.image_url}: ${res.error}</div>`;
+      } else {
+        div.innerHTML = `
+          <img src="${res.image_url}" />
+          <div class="badge ${res.is_table ? 'table' : 'text'}">${res.is_table ? 'table detected' : 'text only'}</div>
+          <pre>${res.markdown || '(no text detected)'}</pre>
+        `;
+      }
+      resultsEl.appendChild(div);
+    });
+  } catch (e) {
+    statusEl.innerHTML = `<span class="warning">${e}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
